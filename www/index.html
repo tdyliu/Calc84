@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="vendor/mathlive-static.css">
 <script src="vendor/math.js"></script>
 <script src="vendor/mathlive.min.js"></script>
+<script src="vendor/version.js"></script>
 <style>
 @font-face{font-family:"Atkinson Next";src:url(vendor/atkinson-hyperlegible-next-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Atkinson Next";src:url(vendor/atkinson-hyperlegible-next-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -125,9 +126,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
    Wide windows and landscape phones put the keypad beside the screen. */
 #app{--kh:clamp(34px,6.8dvh,76px);--sh:clamp(32px,4.8dvh,48px);--kg:clamp(4px,1dvh,8px);height:100dvh;padding:var(--sat) var(--sar) 0 var(--sal);display:flex;flex-direction:column;max-width:720px;margin:0 auto}
 @media (min-width:900px),(min-width:560px) and (max-height:560px){#app{--kh:clamp(32px,9.6dvh,84px);--sh:clamp(28px,6dvh,52px);max-width:1680px;display:grid;grid-template-columns:1fr clamp(300px,36vw,520px)}}
-#screen{flex:1;min-height:0;display:flex;flex-direction:column}
+#screen{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column} /* min-width: a long entry scrolls inside the line instead of widening the page */
 #tabs{display:flex;align-items:center;gap:0;padding:6px clamp(4px,2vw,10px) 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--grid2)}
 #tabs [data-tab]{padding:10px clamp(4px,1.6vw,10px) 9px;font-size:clamp(.88rem,3.7vw,1rem);color:var(--graphite);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+#upd{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;background:var(--hlband);color:var(--ink);font-size:.9rem}
+#upd a{color:inherit;font-weight:700}#upd .sp{flex:1}#upd button{padding:4px 8px}
 #tabs [data-tab].on{color:var(--ink);border-bottom-color:var(--ink)}
 #tabs .sp{flex:1}
 #tabs .ic{padding:clamp(4px,1.5vw,8px);flex:none;border-radius:10px;color:var(--graphite)}
@@ -145,8 +148,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .h{padding:8px 0 6px;border-bottom:1px solid var(--grid2)}
 .he{color:var(--graphite);cursor:pointer;word-break:break-all;font-size:1.0625rem}
 .hr{display:block;width:fit-content;max-width:100%;margin-left:auto;overflow-x:auto;cursor:pointer;font-size:1.375rem;padding:0 4px;
-  background:linear-gradient(transparent 56%,var(--hlband) 56%,var(--hlband) 92%,transparent 92%) no-repeat;background-size:0 100%}
-.h:last-child .hr{background-size:100% 100%}
+  background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 100%/0 3px;padding-bottom:3px}
+.h:last-child .hr{background-size:100% 3px}
 .hr.swipe{transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
 .he:active,.hr:active{opacity:.55}
 #line{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;border-top:2px solid var(--ink);background:color-mix(in srgb,var(--paper) 86%,transparent)}
@@ -156,6 +159,9 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 math-field#mf{flex:1;min-width:0;font-size:clamp(1.3rem,4dvh,1.9rem);background:transparent;border:0;outline:0;color:var(--ink);padding:6px 0;
   --caret-color:var(--opink);--selection-background-color:var(--op);--selection-color:var(--ink);--contains-highlight-background-color:transparent;--primary-color:var(--opink);--smart-fence-color:var(--graphite)}
 math-field#mf::part(virtual-keyboard-toggle),math-field#mf::part(menu-toggle){display:none}
+/* the whole entry, wrapped onto several lines, once it's too long for the entry line */
+#full{padding:8px 16px 4px;max-height:32dvh;overflow-y:auto;font-size:1.15rem;line-height:1.9;word-break:break-all;border-top:1px dashed var(--grid2);background:color-mix(in srgb,var(--paper) 86%,transparent);cursor:text}
+#full .ML__latex,#full .ML__base{display:inline!important;white-space:normal!important}
 #preview{text-align:right;color:var(--graphite);font-size:1.25rem;min-height:1.4rem;padding:0 16px 4px;overflow-x:auto;background:color-mix(in srgb,var(--paper) 86%,transparent)}
 #preview.err{color:var(--err);font-size:.95rem}
 table.mat{display:inline-table;border-collapse:collapse;border-left:2px solid currentColor;border-right:2px solid currentColor;vertical-align:middle}
@@ -276,6 +282,10 @@ button.svres:hover{border-color:var(--ink)}
 .svres .dec{color:var(--graphite);font-size:1rem}
 .svres.info{font-size:1rem}
 .svmsg{color:var(--err);margin:0}
+#sveqf{width:100%;font-size:1.25rem}
+.svvars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-top:10px}
+.svvars label{display:flex;align-items:center;gap:6px}.svvars b{min-width:1.2em}.svvars .fld{flex:1;width:100%;min-width:0}
+.svvars .for .fld{border-color:var(--ink)}.svvars input[type=radio]{accent-color:var(--ink);margin:0}
 .svhint{color:var(--graphite);font-size:.8125rem;margin:0 0 12px}
 #sout{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 14px;font-variant-numeric:tabular-nums}
 
@@ -301,7 +311,7 @@ button.svres:hover{border-color:var(--ink)}
 .sw input{position:absolute;opacity:0;inset:0;margin:0}
 .swp{display:grid;grid-template-rows:1fr 26px;height:76px;border-radius:12px;overflow:hidden;border:2px solid var(--grid2)}
 .swp .scr{position:relative;background-color:var(--paper);background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px);background-size:10px 10px;color:var(--ink);font-weight:700;padding:4px 8px;font-size:1.05rem}
-.swp .scr i{position:absolute;left:6px;right:30%;bottom:7px;height:7px;background:var(--hlband)}
+.swp .scr i{position:absolute;left:6px;right:30%;bottom:7px;height:3px;background:var(--hl)}
 .swp .kp2{display:flex;gap:4px;align-items:center;padding:0 6px;background:var(--padbg)}
 .swp .kp2 b{flex:1;height:14px;border-radius:4px;background:var(--key);border:1px solid var(--edge)}
 .swp .kp2 b:nth-child(3){background:var(--op);border-color:transparent}
@@ -330,6 +340,7 @@ button.svres:hover{border-color:var(--ink)}
 <body>
 <div id="app">
  <main id="screen">
+  <div id="upd" role="status" hidden></div>
   <nav id="tabs" aria-label="Screens">
    <button data-tab="calc">Calc</button><button data-tab="graph">Graph</button><button data-tab="table">Table</button><button data-tab="matrix">Matrix</button><button data-tab="stats">Stats</button><button data-tab="solve">Solve</button>
    <span class="sp"></span>
@@ -338,6 +349,7 @@ button.svres:hover{border-color:var(--ink)}
   </nav>
   <section id="tab-calc" class="tab">
    <div id="hist"></div>
+   <div id="full" hidden aria-label="Whole entry"></div>
    <div id="line"><div id="ind"></div><math-field id="mf" class="kp" aria-label="Expression"></math-field><input id="expr" class="kp" inputmode="none" autocomplete="off" spellcheck="false" aria-label="Expression"></div>
    <div id="preview" aria-live="polite"></div>
   </section>
@@ -365,7 +377,7 @@ button.svres:hover{border-color:var(--ink)}
    <div class="tw"><table class="grid" id="ltab"></table></div>
   </section>
   <section id="tab-solve" class="tab" hidden>
-   <div class="bar" id="svmode"><button data-sv="poly">Polynomial</button><button data-sv="sys">Linear system</button><span class="sp"></span><small id="svsz">Degree</small><button data-n="2">2</button><button data-n="3">3</button></div>
+   <div class="bar" id="svmode"><button data-sv="eq">Equation</button><button data-sv="poly">Polynomial</button><button data-sv="sys">Linear system</button><span class="sp"></span><small id="svsz">Degree</small><button data-n="2">2</button><button data-n="3">3</button></div>
    <div id="sveq"></div>
    <div id="svin"></div>
    <div id="svout" aria-live="polite"></div>
@@ -404,9 +416,21 @@ button.svres:hover{border-color:var(--ink)}
    <p id="seedhint">Material builds the whole theme from one color. Picking a color switches to it.</p></fieldset>
   <fieldset><legend>Behavior</legend>
    <label class="chk"><input type="checkbox" name="preview">Show the answer while typing</label>
+   <label class="chk"><input type="checkbox" name="full">Show long equations in full above the entry line</label>
    <label class="chk"><input type="checkbox" name="split">Show the graph on the Calc screen</label>
    <label class="chk"><input type="checkbox" name="hold">Hold a key to type its green letter</label>
    <label class="chk"><input type="checkbox" name="haptic">Vibrate on key press (phones)</label></fieldset>
+  <fieldset><legend>Screens</legend>
+   <div id="tabchk"></div>
+   <p>Hidden screens stay reachable from keys like stat, table and y=.</p></fieldset>
+  <fieldset><legend>Plugins</legend>
+   <div id="plugs"></div>
+   <div class="acts"><button type="button" id="plugf">Add from file…</button><button type="button" id="plugu">Add from link…</button><input type="file" id="plugfile" accept=".js,text/javascript" hidden></div>
+   <p>A plugin is a JavaScript file that adds functions, menu items, themes or keypad layouts. Only add plugins you trust: they run with full access to the calculator. <a href="https://github.com/tdyliu/Calc84/blob/main/plugins/README.md" target="_blank" rel="noopener">How to write one</a></p></fieldset>
+  <fieldset><legend>Updates</legend>
+   <label class="chk"><input type="checkbox" name="upd">Check GitHub for new versions</label>
+   <div class="acts"><button type="button" id="updnow">Check now</button></div>
+   <p id="updmsg"></p></fieldset>
   <div class="acts"><button type="button" id="clrh">Clear history</button><button type="button" id="reset" class="danger">Reset calculator…</button></div>
  </form>
 </dialog>
@@ -416,16 +440,16 @@ const m = math.create(math.all);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LET = [...'ABCDEFGHIJ'], AZ = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const def = () => ({
-  hist: [], vars: Object.fromEntries([...AZ.map(c => [c, 0]), ['Ans', 0]]),
+  hist: [], plugins: [], vars: Object.fromEntries([...AZ.map(c => [c, 0]), ['Ans', 0]]),
   mats: Object.fromEntries(LET.map(k => [k, [[0, 0], [0, 0]]])),
   lists: {L1: [], L2: [], L3: [], L4: [], L5: [], L6: []},
   ys: ['', '', '', '', '', ''], on: [1, 1, 1, 1, 1, 1], win: {xmin: -10, xmax: 10, ymin: -10, ymax: 10},
   tbl: {start: 0, step: 1},
-  sv: {mode: 'poly', n: 2, p2: ['1', '-3', '2'], p3: ['1', '-6', '11', '-6'], s2: [['1', '1', '3'], ['1', '-1', '1']], s3: [['1', '1', '1', '6'], ['0', '2', '5', '-4'], ['2', '5', '-1', '27']]}, deg: false, sci: true, kp: true, tab: 'calc',
-  opt: {pretty: true, ans: 'dec', nf: 'norm', fix: -1, theme: 'system', preview: true, haptic: true, split: false, hold: true, layout: 'calc84', seed: '#6750a4'}
+  sv: {mode: 'eq', n: 2, eq: 'X^2+B*X=15', for: 'X', vals: {B: '2', X: '1'}, p2: ['1', '-3', '2'], p3: ['1', '-6', '11', '-6'], s2: [['1', '1', '3'], ['1', '-1', '1']], s3: [['1', '1', '1', '6'], ['0', '2', '5', '-4'], ['2', '5', '-1', '27']]}, deg: false, sci: true, kp: true, tab: 'calc',
+  opt: {pretty: true, ans: 'dec', nf: 'norm', fix: -1, theme: 'system', preview: true, haptic: true, split: false, hold: true, layout: 'calc84', seed: '#6750a4', full: true, hide: [], upd: true}
 });
 let S = def();
-try { const L = JSON.parse(localStorage.getItem('calc84'), m.reviver); if (L) { Object.assign(S, L); S.opt = {...def().opt, ...L.opt} } } catch {}
+try { const L = JSON.parse(localStorage.getItem('calc84'), m.reviver); if (L) { Object.assign(S, L); S.opt = {...def().opt, ...L.opt}; S.sv = {...def().sv, ...L.sv} } } catch {}
 const save = () => { try { localStorage.setItem('calc84', JSON.stringify(S, m.replacer)) } catch {} };
 
 /* ---------- numerics ---------- */
@@ -626,6 +650,7 @@ function tf(n) {
 function prep(s) {
   s = s.replace(/►Frac/g, '')
     .replace(/(?<![A-Za-z_])[A-Z]{2,}(?![a-z0-9(])/g, w => w.split('').join(' ')) // TI: AB means A*B
+    .replace(/(^|[^\d.])ᴇ/g, '$1 1ᴇ') // EE with no number before it: ᴇ3 = 1000, like the TI
     .replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/ᴇ/g, 'e')
     .replace(/π/g, ' pi ').replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁻¹/g, '^(-1)').replace(/°/g, ' deg')
@@ -724,7 +749,7 @@ function tex2txt(src) {
     }
     if (t === '\\right' || t === '\\mright') { next(); return '' }
     if (BARS.includes(t)) { const s = seq(() => BARS.includes(peek())); next(); return ` abs(${s})` }
-    if (['\\mathrm', '\\operatorname', '\\text', '\\textrm', '\\mathit', '\\mathbf'].includes(t)) { const s = rawGroup(); return /^[A-Za-z]\w+$/.test(s) ? ` ${s}` : s }
+    if (['\\mathrm', '\\operatorname', '\\text', '\\textrm', '\\mathit', '\\mathbf'].includes(t)) { const s = rawGroup(); if (/^E[\d.]*$/.test(s)) return 'ᴇ' + s.slice(1); /* EE from older versions */ return /^[A-Za-z]\w+$/.test(s) ? ` ${s}` : s }
     if (t === '\\frac' || t === '\\dfrac' || t === '\\tfrac') {
       const a = group(), b = group(), dv = b.replace(/\s/g, '').match(/^d([A-Za-z])$/);
       if (a.trim() === 'd' && dv) { // d/dX(f) or d/dX(f)|_{X=a}
@@ -876,6 +901,7 @@ function showCaret(el) {
   if (x - el.scrollLeft > el.clientWidth - room) el.scrollLeft = x - el.clientWidth + room;
   else if (x - el.scrollLeft < room) el.scrollLeft = Math.max(0, x - room);
 }
+const edge = (el, d) => { el.focus(); const p = d < 0 ? 0 : el.value.length; el.setSelectionRange(p, p); showCaret(el) };
 const TOK = /(?:[A-Za-z_]\w*\(|[√∛]\(|\[[A-J]\]|Ans|►Frac|⁻¹|L[1-6])$/;
 function del(el) {
   let a = el.selectionStart, b = el.selectionEnd; const v = el.value;
@@ -888,7 +914,7 @@ const TPL = {
   'abs(': '\\left|#?\\right|', 'nthRoot(': '\\sqrt[#?]{#?}', 'logBASE(': '\\log_{#?}\\left(#?\\right)',
   '[[0,0],[0,0]]': '\\begin{bmatrix}#?&#?\\\\#?&#?\\end{bmatrix}', '[[0,0,0],[0,0,0],[0,0,0]]': '\\begin{bmatrix}#?&#?&#?\\\\#?&#?&#?\\\\#?&#?&#?\\end{bmatrix}',
   '÷': '\\frac{#@}{#?}', '×': '\\times ', '−': '-', '²': '^2', '³': '^3', '^': '^{#?}', '⁻¹': '^{-1}', '√(': '\\sqrt{#?}', '∛(': '\\sqrt[3]{#?}', 'π': '\\pi ',
-  'ᵀ': '^{\\intercal}', '→': '\\rightarrow ', 'Ans': '\\mathrm{Ans}', '►Frac': '\\blacktriangleright\\mathrm{Frac}', 'E': '\\mathrm{E}', '{': '\\lbrace ', '}': '\\rbrace ',
+  'ᵀ': '^{\\intercal}', '→': '\\rightarrow ', 'Ans': '\\mathrm{Ans}', '►Frac': '\\blacktriangleright\\mathrm{Frac}','{': '\\lbrace ', '}': '\\rbrace ',
   '°': '\\degree ', 'e^(': 'e^{#?}', '10^(': '10^{#?}', 'asin(': '\\sin^{-1}\\left(#?\\right)', 'acos(': '\\cos^{-1}\\left(#?\\right)', 'atan(': '\\tan^{-1}\\left(#?\\right)',
 };
 function texFor(t) {
@@ -913,6 +939,7 @@ const line = {
   },
   del() { if (!S.opt.pretty) return del(ex); mf.executeCommand('deleteBackward'); mf.executeCommand('scrollIntoView'); preview() },
   vert(d) { if (S.opt.pretty) { mf.focus(); return mf.executeCommand(d < 0 ? 'moveUp' : 'moveDown') } const h = S.hist.at(d < 0 ? -1 : 0); if (h && d < 0) { ex.value = h.e; fire(ex) } }, // up: into a numerator/superscript, or bring back the last entry
+  edge(d) { if (S.opt.pretty) { mf.focus(); mf.executeCommand(d < 0 ? 'moveToMathfieldStart' : 'moveToMathfieldEnd'); return mf.executeCommand('scrollIntoView') } edge(ex, d) },
   move(d) { if (S.opt.pretty) { mf.focus(); mf.executeCommand(d < 0 ? 'moveToPreviousChar' : 'moveToNextChar'); return mf.executeCommand('scrollIntoView') } ex.focus(); const p = Math.max(0, d < 0 ? ex.selectionStart - 1 : ex.selectionEnd + 1); ex.setSelectionRange(p, p); showCaret(ex) },
 };
 let freshHist = false, histAll = false; // startup: typeset only the newest 30 entries; the rest when you scroll up
@@ -924,14 +951,25 @@ function renderHist(keepPos) {
   }).join('');
   hl.scrollTop = keepPos ? hl.scrollHeight - below : hl.scrollHeight;
   if (!histAll && from && hl.clientHeight && hl.scrollHeight <= hl.clientHeight) { histAll = true; return renderHist() } // nothing to scroll: show it all
-  if (freshHist) { // the one animation: highlighter swipes under the new answer
+  if (freshHist) { // the one animation: an underline draws itself under the new answer
     freshHist = false; const r = hl.lastElementChild?.querySelector('.hr');
-    if (r) { r.style.backgroundSize = '0 100%'; requestAnimationFrame(() => requestAnimationFrame(() => { r.classList.add('swipe'); r.style.backgroundSize = '' })) }
+    if (r) { r.style.backgroundSize = '0 3px'; requestAnimationFrame(() => requestAnimationFrame(() => { r.classList.add('swipe'); r.style.backgroundSize = '' })) }
   }
 }
 const fit = () => ex.style.fontSize = Math.max(1.1, Math.min(2.1, 32 / Math.max(1, ex.value.length))) + 'rem';
+const full = $('#full');
+function showFull() {
+  let long = false;
+  if (S.opt.full && line.raw().trim()) {
+    const room = $('#line').clientWidth - $('#ind').offsetWidth - 48;
+    long = S.opt.pretty ? (mf.shadowRoot?.querySelector('.ML__base')?.getBoundingClientRect().width || 0) > room : ex.scrollWidth > ex.clientWidth;
+  }
+  if (long) try { full.innerHTML = S.opt.pretty ? texHTML(mf.value) : esc(ex.value) } catch { long = false }
+  full.hidden = !long;
+}
+full.addEventListener('pointerdown', e => { e.preventDefault(); line.el().focus() });
 function preview() {
-  fit(); pv.className = ''; pv.innerHTML = '';
+  fit(); showFull(); pv.className = ''; pv.innerHTML = '';
   if (!S.opt.preview) return;
   try {
     const s = line.text();
@@ -949,7 +987,7 @@ function enter() {
     const {v, fr} = run(s);
     S.hist.push({e: s, l, v, f: fr}); if (S.hist.length > 200) S.hist.shift();
     if (S.opt.pretty) mf.value = ''; else ex.value = '';
-    fit(); justEval = true; pv.innerHTML = ''; freshHist = true; renderHist(); save();
+    fit(); full.hidden = true; justEval = true; pv.innerHTML = ''; freshHist = true; renderHist(); save();
   } catch (e) { pv.className = 'err'; pv.textContent = e.message }
 }
 const ind = () => $('#ind').innerHTML = `<button id="angle" aria-label="Angle mode ${S.deg ? 'degrees' : 'radians'}, tap to switch">${S.deg ? 'DEG' : 'RAD'}</button>${second ? '<b>2nd</b>' : alpha ? `<b class="ab">${alpha === 2 ? 'A-lock' : 'α'}</b>` : ''}`;
@@ -993,10 +1031,10 @@ const PAD = [A('▲', 'up', {d: 'u', aria: 'Cursor up'}), A('◀', 'left', {d: '
 const N = (d, o = {}) => K('' + d, '' + d, {c: 'num', ...o});
 const LAYOUTS = {
   calc84: {name: 'Calc 84', theme: null, cols: [6, 4], flat: true,
-    sci: [A('2nd', '2nd'), A('Alpha', 'alpha', {l2: 'A-lock', aria: 'Alpha: type letters'}), A('◀', 'left', {aria: 'Cursor left'}), A('▶', 'right', {aria: 'Cursor right'}), K('X', 'X', {l2: 'Ans', t2: 'Ans'}), K(',', ',', {l2: 'sto→', t2: '→'}),
+    sci: [A('2nd', '2nd'), A('Alpha', 'alpha', {l2: 'A-lock', aria: 'Alpha: type letters'}), A('◀', 'left', {aria: 'Cursor left', l2: '⇤'}), A('▶', 'right', {aria: 'Cursor right', l2: '⇥'}), K('X', 'X', {l2: 'Ans', t2: 'Ans'}), K(',', ',', {l2: 'sto→', t2: '→'}),
       K('sin', 'sin(', {l2: 'sin⁻¹', t2: 'asin(', al: 'A'}), K('cos', 'cos(', {l2: 'cos⁻¹', t2: 'acos(', al: 'B'}), K('tan', 'tan(', {l2: 'tan⁻¹', t2: 'atan(', al: 'C'}),
       K('ln', 'ln(', {l2: 'eˣ', t2: 'e^(', al: 'D'}), K('log', 'log(', {l2: '10ˣ', t2: '10^(', al: 'E'}), K('π', 'π', {l2: 'i', t2: 'i', al: 'F'}),
-      K('x²', '²', {l2: 'x³', t2: '³', al: 'G'}), K('xʸ', '^', {l2: 'ⁿ√', t2: 'nthRoot(', al: 'H'}), K('√', '√(', {l2: '∛', t2: '∛(', al: 'I'}), K('x⁻¹', '⁻¹', {l2: '►Frac', t2: '►Frac', al: 'J'}), K('!', '!', {l2: '|x|', t2: 'abs(', al: 'K'}), K('e', 'e', {l2: 'EE', t2: 'E', al: 'L'}),
+      K('x²', '²', {l2: 'x³', t2: '³', al: 'G'}), K('xʸ', '^', {l2: 'ⁿ√', t2: 'nthRoot(', al: 'H'}), K('√', '√(', {l2: '∛', t2: '∛(', al: 'I'}), K('x⁻¹', '⁻¹', {l2: '►Frac', t2: '►Frac', al: 'J'}), K('!', '!', {l2: '|x|', t2: 'abs(', al: 'K'}), K('e', 'e', {l2: 'EE', t2: 'ᴇ', al: 'L'}),
       G('Math', 'MATH', {l2: 'Prob', cat2: 'PRB'}), G('Calc', 'CALC', {l2: 'Vars', cat2: 'VARS'}), G('Matrix', 'MATRIX', {l2: 'Cplx', cat2: 'CPLX'}),
       G('List', 'LIST', {l2: '{', t2: '{'}), G('Distr', 'DISTR', {l2: 'Stats', a2: 'stats'}), G('Eng', 'ENG', {l2: 'Units', cat2: 'UNITS'})],
     main: [A('AC', 'AC', {c: 'ac', aria: 'Clear'}), K('(', '(', {c: 'op', al: 'M'}), K(')', ')', {c: 'op', al: 'N'}), K('÷', '÷', {c: 'op', aria: 'Divide', al: 'O'}),
@@ -1012,7 +1050,7 @@ const LAYOUTS = {
       A('alpha', 'alpha', {c: 'alk', l2: 'A-lock'}), K('X,T,θ,n', 'X'), A('stat', 'stats', {l2: 'list', cat2: 'LIST'}),
       G('math', 'MATH', {l2: 'prob', cat2: 'PRB', al: 'A'}), G('calc', 'CALC', {l2: 'cplx', cat2: 'CPLX', al: 'B'}), G('eng', 'ENG', {l2: 'units', cat2: 'UNITS', al: 'C'}), G('vars', 'VARS', {l2: 'distr', cat2: 'DISTR'}), A('clear', 'AC')],
     main: [K('x⁻¹', '⁻¹', {c: 'fn', l2: 'matrix', cat2: 'MATRIX', al: 'D'}), K('sin', 'sin(', {c: 'fn', l2: 'sin⁻¹', t2: 'asin(', al: 'E'}), K('cos', 'cos(', {c: 'fn', l2: 'cos⁻¹', t2: 'acos(', al: 'F'}), K('tan', 'tan(', {c: 'fn', l2: 'tan⁻¹', t2: 'atan(', al: 'G'}), K('^', '^', {c: 'fn', l2: 'π', t2: 'π', al: 'H'}),
-      K('x²', '²', {c: 'fn', l2: '√', t2: '√(', al: 'I'}), K(',', ',', {c: 'fn', l2: 'EE', t2: 'E', al: 'J'}), K('(', '(', {c: 'fn', l2: '{', t2: '{', al: 'K'}), K(')', ')', {c: 'fn', l2: '}', t2: '}', al: 'L'}), K('÷', '/', {c: 'op', l2: 'e', t2: 'e', al: 'M'}),
+      K('x²', '²', {c: 'fn', l2: '√', t2: '√(', al: 'I'}), K(',', ',', {c: 'fn', l2: 'EE', t2: 'ᴇ', al: 'J'}), K('(', '(', {c: 'fn', l2: '{', t2: '{', al: 'K'}), K(')', ')', {c: 'fn', l2: '}', t2: '}', al: 'L'}), K('÷', '/', {c: 'op', l2: 'e', t2: 'e', al: 'M'}),
       K('log', 'log(', {c: 'fn', l2: '10ˣ', t2: '10^(', al: 'N'}), N(7, {al: 'O'}), N(8, {al: 'P'}), N(9, {al: 'Q'}), K('×', '×', {c: 'op', l2: '[', t2: '[', al: 'R'}),
       K('ln', 'ln(', {c: 'fn', l2: 'eˣ', t2: 'e^(', al: 'S'}), N(4, {al: 'T'}), N(5, {al: 'U'}), N(6, {al: 'V'}), K('−', '−', {c: 'op', l2: ']', t2: ']', al: 'W'}),
       K('sto→', '→', {c: 'fn', l2: 'rcl', cat2: 'VARS', al: 'X'}), N(1, {l2: 'L1', t2: 'L1', al: 'Y'}), N(2, {l2: 'L2', t2: 'L2', al: 'Z'}), N(3, {l2: 'L3', t2: 'L3'}), K('+', '+', {c: 'op'}),
@@ -1028,17 +1066,17 @@ const LAYOUTS = {
     main: [N(7, {l2: 'CONST', cat2: 'CONST'}), N(8, {l2: 'CONV', cat2: 'UNITS'}), N(9), A('DEL', 'del', {c: 'ac'}), A('AC', 'AC', {c: 'ac'}),
       N(4, {l2: 'MATRIX', cat2: 'MATRIX'}), N(5, {l2: 'LIST', cat2: 'LIST'}), N(6, {l2: 'DIST', cat2: 'DISTR'}), K('×', '×', {c: 'op', l2: 'nPr', t2: 'nPr('}), K('÷', '/', {c: 'op', l2: 'nCr', t2: 'nCr('}),
       N(1, {l2: 'STAT', a2: 'stats'}), N(2, {l2: 'CMPLX', cat2: 'CPLX'}), N(3, {l2: 'ENG', cat2: 'ENG'}), K('+', '+', {c: 'op'}), K('−', '−', {c: 'op'}),
-      N(0), K('.', '.', {c: 'num', l2: 'Ran#', t2: 'rand'}), K('×10ˣ', 'E', {c: 'num', l2: 'π', t2: 'π'}), K('Ans', 'Ans', {c: 'num'}), A('=', '=', {c: 'eq', l2: '≈', a2: 'approx'})]},
+      N(0), K('.', '.', {c: 'num', l2: 'Ran#', t2: 'rand'}), K('×10ˣ', 'ᴇ', {c: 'num', l2: 'π', t2: 'π'}), K('Ans', 'Ans', {c: 'num'}), A('=', '=', {c: 'eq', l2: '≈', a2: 'approx'})]},
 
   // TI-36X Pro arrangement (no alpha letters: the x key and recall give variables); solver on 2nd table
   ti36: {name: 'TI-36X Pro style', theme: 'ti36', cols: [5, 5],
     sci: [A('2nd', '2nd', {c: 'sh'}), A('mode', 'mode', {l2: 'quit', a2: 'quit'}), A('delete', 'del'), ...PAD,
-      K('log', 'log(', {l2: '10ˣ', t2: '10^('}), G('prb', 'PRB'), A('data', 'stats', {l2: 'stat', a2: 'stats'}),
+      K('log', 'log(', {l2: '10ˣ', t2: '10^('}), G('prb', 'PRB'), A('data', 'stats', {l2: 'distr', cat2: 'DISTR'}),
       K('ln', 'ln(', {l2: 'eˣ', t2: 'e^('}), K('n/d', '÷', {l2: '►Frac', t2: '►Frac'}), A('⇄', 'sd', {aria: 'Fraction or decimal'}), A('table', 'table', {l2: 'solver', a2: 'solve'}), A('clear', 'AC'),
       K('π', 'π', {l2: 'hyp', cat2: 'ENG'}), K('sin', 'sin(', {l2: 'sin⁻¹', t2: 'asin('}), K('cos', 'cos(', {l2: 'cos⁻¹', t2: 'acos('}), K('tan', 'tan(', {l2: 'tan⁻¹', t2: 'atan('}), K('÷', '/', {c: 'op'})],
     main: [K('^', '^', {c: 'fn', l2: 'ⁿ√', t2: 'nthRoot('}), K('x⁻¹', '⁻¹', {c: 'fn', l2: 'e', t2: 'e'}), K('(', '(', {c: 'fn', l2: 'd/dx', t2: 'diff('}), K(')', ')', {c: 'fn', l2: '∫dx', t2: 'fnInt('}), K('×', '×', {c: 'op'}),
       K('x²', '²', {c: 'fn', l2: '√', t2: '√('}), N(7), N(8), N(9), K('−', '−', {c: 'op'}),
-      K('×10ⁿ', 'E', {c: 'fn'}), N(4), N(5), N(6), K('+', '+', {c: 'op'}),
+      K('×10ⁿ', 'ᴇ', {c: 'fn'}), N(4), N(5), N(6), K('+', '+', {c: 'op'}),
       K('x', 'X', {c: 'fn', l2: 'recall', cat2: 'VARS'}), N(1), N(2), N(3), K('sto→', '→', {c: 'fn'}),
       A('on', 'AC', {c: 'fn'}), N(0), K('.', '.', {c: 'num', l2: 'i', t2: 'i'}), K('(−)', '-', {c: 'num', l2: 'ans', t2: 'Ans', aria: 'Negative'}), A('enter', '=', {c: 'eq'})]},
 };
@@ -1098,6 +1136,7 @@ function press(k) {
   if (k.a === '2nd') { second = !second; return renderSci() }
   if (k.a === 'alpha') { alpha = second ? (alpha === 2 ? 0 : 2) : alpha ? 0 : 1; second = false; return renderSci() } // 2nd+Alpha = A-lock, like the TI
   if (alpha && k.al) { if (alpha === 1) alpha = 0; second = false; renderSci(); k = {t: k.al} }
+  if (second && (k.a === 'left' || k.a === 'right')) { second = false; renderSci(); k = {a: k.a === 'left' ? 'home' : 'end'} } // 2nd/SHIFT + arrow: jump to the start or end
   if (second && k.l2) { second = false; renderSci(); k = {t: k.t2, a: k.a2, cat: k.cat2} } // use the key's 2nd function
   if (k.cat) return openSheet(k.cat);
   if (ACTS[k.a]) return ACTS[k.a]();
@@ -1111,7 +1150,8 @@ function press(k) {
     if (isLine(t)) return line.move(d);
     t.focus(); const p = Math.max(0, d < 0 ? t.selectionStart - 1 : t.selectionEnd + 1); t.setSelectionRange(p, p); return showCaret(t);
   }
-  if (k.a === '=') return isLine(t) ? enter() : commit(t);
+  if (k.a === 'home' || k.a === 'end') { const d = k.a === 'home' ? -1 : 1; return isLine(t) ? line.edge(d) : edge(t, d) }
+  if (k.a === '=') return isLine(t) ? enter() : t.id === 'sveqf' ? ins(t, '=') : commit(t); // the equation box needs a real "="
   const txt = k.t;
   if (isLine(t)) {
     if (justEval && !line.raw() && ANSOPS.includes(txt)) line.insert('Ans'); // TI: an operator right after ENTER continues from Ans
@@ -1151,7 +1191,7 @@ const MENU = {
     F('∛', '∛('), F('ⁿ√', 'nthRoot(', 'nthRoot(x, n)'), F('logBASE(', 'logBASE(', 'log of x in base b'), F('solve(', 'solve(', 'solve(expr, X, guess) finds expr = 0'),
     F('gcd(', 'gcd('), F('lcm(', 'lcm('), F('mod(', 'mod('), F('min(', 'min('), F('max(', 'max('), F('°', '°', 'degrees in any mode')],
   CALC: [F('d/dX', 'diff(', 'exact derivative formula'), F('d/dX at a point', 'nDeriv(', 'slope at X = a'), F('∫ from a to b', 'fnInt(', 'definite integral'),
-    F('lim', 'limit(', 'limit as X → a'), F('Σ', 'summation(', 'sum for X = a…b'), F('Π', 'productSeq(', 'product for X = a…b'), F('solve(', 'solve(', 'root near a guess'), ['Equation solver', null, 'polynomials, linear systems', () => tab('solve')]],
+    F('lim', 'limit(', 'limit as X → a'), F('Σ', 'summation(', 'sum for X = a…b'), F('Π', 'productSeq(', 'product for X = a…b'), F('solve(', 'solve(', 'root near a guess'), ['Equation solver', null, 'solve for any letter, polynomials, systems', () => tab('solve')]],
   PRB: [F('nCr(', 'nCr(', 'combinations'), F('nPr(', 'nPr(', 'permutations'), F('!', '!', 'factorial'), F('rand', 'rand', 'random 0 to 1'), F('randInt(', 'randInt(', 'randInt(lo, hi, count)'), F('randNorm(', 'randNorm(', 'randNorm(μ, σ, count)')],
   DISTR: [F('normalpdf(', 'normalpdf(', 'x, μ, σ'), F('normalcdf(', 'normalcdf(', 'lo, hi, μ, σ'), F('invNorm(', 'invNorm(', 'area, μ, σ'), F('tpdf(', 'tpdf(', 'x, df'), F('tcdf(', 'tcdf(', 'lo, hi, df'),
     F('invT(', 'invT(', 'area, df'), F('χ²pdf(', 'chi2pdf(', 'x, df'), F('χ²cdf(', 'chi2cdf(', 'lo, hi, df'), F('Fpdf(', 'Fpdf(', 'x, df1, df2'), F('Fcdf(', 'Fcdf(', 'lo, hi, df1, df2'),
@@ -1179,12 +1219,14 @@ const MENU = {
     ['Matrix', null, '', () => tab('matrix')], ['Statistics', null, '', () => tab('stats')], ['Equation solver', null, '', () => tab('solve')]],
   VARS: [F('Ans', 'Ans', 'last answer'), ...AZ.map(c => F(c, c)), ...[1, 2, 3, 4, 5, 6].map(i => F(`Y${i}(`, `Y${i}(`, 'graph function'))],
 };
-const CATN = {MATH: 'Math', CALC: 'Calculus', MATRIX: 'Matrix', LIST: 'List', DISTR: 'Distributions', PRB: 'Probability', CPLX: 'Complex', ENG: 'Engineering', CONST: 'Constants', UNITS: 'Units', VARS: 'Variables', ZOOM: 'Zoom', APPS: 'Screens'};
+MENU.PLUG = []; // filled by plugins
+const CATN = {PLUG: 'Plugins', MATH: 'Math',CALC: 'Calculus', MATRIX: 'Matrix', LIST: 'List', DISTR: 'Distributions', PRB: 'Probability', CPLX: 'Complex', ENG: 'Engineering', CONST: 'Constants', UNITS: 'Units', VARS: 'Variables', ZOOM: 'Zoom', APPS: 'Screens'};
 let cat = 'MATH';
-const HIDDEN = new Set(['ZOOM', 'APPS']);
+// a menu key opens only its own family of tabs (like the TI-84's MATH NUM CPLX PRB), not every category
+const GROUPS = [['MATH', 'PRB', 'CPLX', 'PLUG'], ['ENG', 'UNITS', 'CONST']];
 function openSheet(c = cat) {
   cat = c;
-  $('#cats').innerHTML = Object.keys(MENU).filter(k => !HIDDEN.has(k) || k === cat).map(c => `<button data-cat="${c}" class="${c === cat ? 'on' : ''}">${CATN[c]}</button>`).join('') + '<button data-x class="x" aria-label="Close menu">✕</button>';
+  $('#cats').innerHTML = (GROUPS.find(g => g.includes(c)) || [c]).filter(k => MENU[k]?.length).map(c => `<button data-cat="${c}" class="${c === cat ? 'on' : ''}">${CATN[c]}</button>`).join('') + '<button data-x class="x" aria-label="Close menu">✕</button>';
   $('#cats .on')?.scrollIntoView({inline: 'center', block: 'nearest'});
   $('#items').innerHTML = MENU[cat].map(([l, , d], i) => `<button data-it="${i}">${esc(l)}${d ? `<small>${esc(d)}</small>` : ''}</button>`).join('');
   if ($('#sheet').hidden) overlay();
@@ -1204,14 +1246,18 @@ $('#sheet').addEventListener('click', e => {
 
 /* ---------- options ---------- */
 const dlg = $('#opts'), form = dlg.querySelector('form');
+const CHECKS = ['preview', 'full', 'haptic', 'split', 'hold', 'upd'];
+$('#tabchk').innerHTML = [['graph', 'Graph'], ['table', 'Table'], ['matrix', 'Matrix'], ['stats', 'Stats'], ['solve', 'Solve']]
+  .map(([v, n]) => `<label class="chk"><input type="checkbox" name="show" value="${v}">${n}</label>`).join('');
 const DEVICE_THEMES = ['ti84', 'classwiz', 'ti36'];
 const THEMES = [['system', 'Match system'], ['paper', 'Paper'], ['night', 'Night'], ['blueprint', 'Blueprint'], ['chalk', 'Chalkboard'], ['handheld', 'Handheld'], ['contrast', 'High contrast'], ['ti84', 'TI-84 CE'], ['classwiz', 'ClassWiz'], ['ti36', 'TI-36X Pro'], ['material', 'Material']];
-$('#sws').innerHTML = THEMES.map(([v, n]) => `<label class="sw"><input type="radio" name="theme" value="${v}"><span class="swp${v === 'system' ? ' sys' : ''}"${v === 'system' ? '' : ` data-theme="${v}"`}><span class="scr">84<i></i></span><span class="kp2"><b></b><b></b><b></b><b></b></span></span><span class="swn">${n}</span></label>`).join('');
+const renderSwatches = () => $('#sws').innerHTML = THEMES.map(([v, n]) => `<label class="sw"><input type="radio" name="theme" value="${v}"><span class="swp${v === 'system' ? ' sys' : ''}"${v === 'system' ? '' : ` data-theme="${v}"`}><span class="scr">84<i></i></span><span class="kp2"><b></b><b></b><b></b><b></b></span></span><span class="swn">${n}</span></label>`).join('');
 function applyOpts() {
   const r = document.documentElement;
   S.opt.theme = {light: 'paper', dark: 'night', ti30: 'ti36'}[S.opt.theme] || S.opt.theme; // older saved names
   if (S.opt.theme === 'system') delete r.dataset.theme; else r.dataset.theme = S.opt.theme;
   mf.hidden = !S.opt.pretty; ex.hidden = S.opt.pretty;
+  $$('#tabs [data-tab]').forEach(b => b.hidden = S.opt.hide.includes(b.dataset.tab));
   if (isLine(tgt)) tgt = line.el();
   renderSci(); renderHist(); preview(); applySeed();
 }
@@ -1247,8 +1293,10 @@ function syncBars() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { syncBars(); sched() }); // phone switched light/dark
 $('#optb').onclick = () => {
   form.pretty.value = S.opt.pretty ? '1' : '0'; form.deg.value = S.deg ? '1' : '0'; form.ans.value = S.opt.ans; form.nf.value = S.opt.nf; form.layout.value = S.opt.layout;
-  form.fix.value = S.opt.fix; form.theme.value = S.opt.theme; form.preview.checked = S.opt.preview; form.haptic.checked = S.opt.haptic; form.split.checked = S.opt.split; form.hold.checked = S.opt.hold;
-  dlg.showModal(); overlay();
+  form.fix.value = S.opt.fix; form.theme.value = S.opt.theme;
+  for (const k of CHECKS) form[k].checked = S.opt[k];
+  $$('#tabchk input').forEach(c => c.checked = !S.opt.hide.includes(c.value));
+  renderPlugs(); dlg.showModal(); overlay();
 };
 dlg.addEventListener('close', unOverlay);
 form.addEventListener('change', e => {
@@ -1261,13 +1309,78 @@ form.addEventListener('change', e => {
     form.theme.value = S.opt.theme; applyLayout();
   }
   else if (n === 'fix') S.opt.fix = +v;
-  else if (['preview', 'haptic', 'split', 'hold'].includes(n)) { S.opt[n] = e.target.checked; placeGraph() }
+  else if (CHECKS.includes(n)) { S.opt[n] = e.target.checked; placeGraph(); if (n === 'upd' && S.opt.upd) checkUpdate() }
+  else if (n === 'show') S.opt.hide = $$('#tabchk input').filter(c => !c.checked).map(c => c.value);
   else S.opt[n] = v;
   applyOpts(); save();
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() }); // tap outside closes
 $('#clrh').onclick = () => { S.hist = []; renderHist(); save() };
-$('#reset').onclick = () => { if (confirm('Erase history, variables, lists, matrices, graphs and options?')) { try { localStorage.removeItem('calc84') } catch {} location.reload() } };
+$('#reset').onclick = () => { if (confirm('Erase history, variables, lists, matrices, graphs, options and plugins?')) { try { localStorage.removeItem('calc84') } catch {} location.reload() } };
+
+/* ---------- plugins ----------
+   A plugin is JavaScript that runs once at startup as function (calc) { … }; plugins/README.md documents calc.
+   Open the app with #safe at the end of the address to start without plugins. */
+function plugApi() {
+  const api = {
+    math: m, state: S, version: APP_VERSION, keys: {K, A, G, N, PAD, BKSP},
+    fn(name, f, help = '') { m.import({[name]: f}, {override: true}); MENU.PLUG.push(F(name + '(', name + '(', help)) },
+    menu(label, insert, help = '') { MENU.PLUG.push(typeof insert === 'function' ? [label, null, help, insert] : F(label, insert, help)) },
+    css(text) { document.head.appendChild(document.createElement('style')).textContent = text },
+    theme(id, label, vars) { THEMES.push([id, label]); api.css(`[data-theme="${id}"]{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(';')}}`) },
+    layout(id, l) { LAYOUTS[id] = {cols: [6, 4], flat: true, theme: null, ...l} },
+    action(name, f) { ACTS[name] = f },
+    insert: t => press({t}),
+  };
+  return api;
+}
+function loadPlugins() {
+  if (location.hash === '#safe') return;
+  for (const p of S.plugins) if (p.on) { try { new Function('calc', p.code)(plugApi()); p.err = '' } catch (e) { p.err = e.message } }
+}
+function renderPlugs() {
+  $('#plugs').innerHTML = S.plugins.map((p, i) => `<div class="chk"><label class="chk" style="flex:1"><input type="checkbox" data-pon="${i}"${p.on ? ' checked' : ''}>${esc(p.name)}</label>${p.err ? `<small class="bad">${esc(p.err)}</small>` : ''}<button type="button" class="ic" data-pdel="${i}" aria-label="Remove ${esc(p.name)}">✕</button></div>`).join('')
+    || '<p>No plugins added.</p>';
+}
+const plugReload = () => { save(); location.reload() }; // plugins change menus, keys and themes: start fresh
+function addPlugin(code, name) {
+  if (!code.trim()) return alert('That file is empty.');
+  S.plugins.push({name: (code.match(/@name\s+(.+)/) || [])[1]?.trim() || name, code, on: true}); plugReload();
+}
+$('#plugs').addEventListener('change', e => { const i = e.target.dataset.pon; if (i !== undefined) { S.plugins[i].on = e.target.checked; plugReload() } });
+$('#plugs').addEventListener('click', e => { const i = e.target.closest('[data-pdel]')?.dataset.pdel; if (i !== undefined && confirm(`Remove ${S.plugins[i].name}?`)) { S.plugins.splice(i, 1); plugReload() } });
+$('#plugf').onclick = () => $('#plugfile').click();
+$('#plugfile').onchange = async e => { const f = e.target.files[0]; if (f) addPlugin(await f.text(), f.name.replace(/\.js$/i, '')) };
+$('#plugu').onclick = async () => {
+  let u = prompt('Link to a plugin’s .js file:'); if (!u) return;
+  u = u.trim().replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/'); // a GitHub file page → its raw text
+  try { const r = await fetch(u); if (!r.ok) throw Error(r.status); addPlugin(await r.text(), decodeURIComponent(u.split('/').pop().replace(/\.js$/i, ''))) }
+  catch (e) { alert(`Couldn’t download the plugin (${e.message}).`) }
+};
+
+/* ---------- updates: compare with the newest GitHub release ----------
+   Web: sw.js already refreshes it. Windows installer: electron-updater installs updates itself (electron/main.js),
+   this page only says so. Android, portable and zip Windows builds: a banner links to the download. */
+const REPO = 'tdyliu/Calc84', APP_VERSION = window.APP_VERSION || '0.0.0';
+const isApp = !!window.Capacitor || navigator.userAgent.includes('Electron'), selfUpdating = new URLSearchParams(location.search).has('autoupdate');
+const newer = (a, b) => { const p = s => s.replace(/^v/, '').split('.').map(Number), x = p(a), y = p(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+async function checkUpdate(manual) {
+  const msg = t => $('#updmsg').textContent = t;
+  if (!isApp) return manual && msg('The web version updates itself: the newest version loads on your next visit.');
+  if (!manual && Date.now() - (S.updAt || 0) < 6 * 3600e3) return; // GitHub allows 60 checks an hour: once every 6 hours is plenty
+  try {
+    const r = await (await fetch(`https://api.github.com/repos/${REPO}/releases/latest`)).json(); S.updAt = Date.now(); save();
+    if (!r.tag_name) throw Error(r.message || 'no release');
+    if (!newer(r.tag_name, APP_VERSION)) return manual && msg(`You have the newest version (${APP_VERSION}).`);
+    msg(`Version ${r.tag_name.replace(/^v/, '')} is available.`);
+    if (!manual && S.updSkip === r.tag_name) return;
+    const apk = window.Capacitor && r.assets.find(a => /\.apk$/i.test(a.name));
+    $('#upd').innerHTML = `<span>Calc 84 ${esc(r.tag_name.replace(/^v/, ''))} is out.</span>` + (selfUpdating ? '<span>It installs itself when you close the app.</span>'
+      : `<a href="${esc(apk ? apk.browser_download_url : r.html_url)}" target="_blank" rel="noopener">Download</a>`) + '<span class="sp"></span><button type="button" aria-label="Dismiss">✕</button>';
+    $('#upd').hidden = false; $('#upd button').onclick = () => { S.updSkip = r.tag_name; save(); $('#upd').hidden = true };
+  } catch (e) { if (manual) msg(`Couldn’t reach GitHub (${e.message}).`) }
+}
+$('#updnow').onclick = () => checkUpdate(true);
 
 /* ---------- tabs & field navigation ---------- */
 function tab(name) {
@@ -1596,6 +1709,32 @@ function sysSolve(R, n) { // R = rows of [coefficients…, constant]
   const contradiction = rref(R).some(r => r.slice(0, n).every(v => Math.abs(v) < 1e-10) && Math.abs(r[n]) > 1e-10);
   throw Error(contradiction ? 'No solution: the equations contradict each other.' : 'Infinitely many solutions: the equations aren’t independent.');
 }
+// Equation mode: solve one equation for any letter in it, like the TI-84's numeric solver
+const sub = i => String(i + 1).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+function eqSides(s) {
+  const p = s.split(/(?<![<>!=])=(?!=)/); // one "=", not == <= >= !=
+  if (p.length > 2) throw Error('Use only one = sign.');
+  if (!p[0].trim() || (p.length === 2 && !p[1].trim())) throw Error('Fill in both sides of the equation.');
+  return [p[0], p[1] ?? '0']; // no "=": solve expression = 0
+}
+function eqVars(s) { // the single letters in the equation (e and i are constants)
+  const names = new Set();
+  for (const side of eqSides(s)) m.parse(prep(side)).traverse((n, path, parent) => {
+    if (n.isSymbolNode && /^[A-Za-z]$/.test(n.name) && !'ei'.includes(n.name) && !(parent?.isFunctionNode && path === 'fn')) names.add(n.name);
+  });
+  return [...names].sort();
+}
+function eqSolve(s, v, vals) { // roots for letter v; vals = the other letters' values, plus v's starting guess
+  const [l, r] = eqSides(s).map(compile), base = buildScope();
+  for (const k in vals) if (k !== v) base[k] = svNum(vals[k]);
+  const g = x => { const sc = {...base, [v]: x}, prev = cur; cur = sc; try { return num(l.evaluate(sc)) - num(r.evaluate(sc)) } finally { cur = prev } };
+  const first = root(g, svNum(vals[v] ?? '0'));
+  return [first, ...moreRoots(g, first)].map(cln).sort((a, b) => a - b)
+    .filter((x, i, a) => !i || Math.abs(x - a[i - 1]) > 1e-7 * Math.max(1, Math.abs(x)));
+}
+function moreRoots(g, first) {
+  return [];
+}
 const svNum = s => { const x = num(evalStr(String(s).trim() || '0')); if (!isFinite(x)) throw Error(`“${s}” isn’t a real number.`); return x };
 function svShow(v) { // fraction when exact, with its decimal; complex as a + bi
   if (typeof v !== 'number') return esc(fnum(v));
@@ -1606,7 +1745,11 @@ let svVals = [];
 function solveNow() {
   const {mode, n} = S.sv; let rows;
   try {
-    if (mode === 'poly') {
+    if (mode === 'eq') {
+      if (!eqv.length) throw Error('Put a letter in the equation to solve for, like X.');
+      const v = S.sv.for, roots = eqSolve(S.sv.eq, v, Object.fromEntries(eqv.map(k => [k, eqVal(k)])));
+      rows = roots.map((r, i) => [roots.length > 1 ? v + sub(i) : v, r]);
+    } else if (mode === 'poly') {
       const c = S.sv['p' + n].map(svNum), roots = polyRoots(c);
       rows = roots.map((r, i) => [roots.length > 1 ? 'x' + SUB[i] : 'x', r]);
       if (roots.length < n) rows.push(['', null, 'Repeated root: it counts more than once.']);
@@ -1623,9 +1766,14 @@ function renderSolve() {
   $$('#svmode [data-sv]').forEach(b => b.classList.toggle('on', b.dataset.sv === mode));
   $$('#svmode [data-n]').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
   $('#svsz').textContent = mode === 'poly' ? 'Degree' : 'Unknowns';
+  $$('#svmode [data-n], #svsz').forEach(b => b.hidden = mode === 'eq');
   let id = 0;
   const fld = (v, i, j, lbl) => `<input id="sv${id++}" class="fld kp" inputmode="none" data-svi="${i}" data-svj="${j}" value="${esc(v)}" aria-label="${lbl}" autocomplete="off" spellcheck="false">`;
-  if (mode === 'poly') {
+  if (mode === 'eq') {
+    $('#sveq').textContent = 'Type an equation, then pick the letter to solve for. Other letters use the values in their boxes; the chosen letter’s box is the starting guess.';
+    $('#svin').innerHTML = `<input id="sveqf" class="fld kp" inputmode="none" value="${esc(S.sv.eq)}" aria-label="Equation" autocomplete="off" spellcheck="false"><div class="svvars" id="svvars"></div>`;
+    renderEqVars();
+  } else if (mode === 'poly') {
     $('#sveq').innerHTML = texHTML(n === 2 ? 'ax^2+bx+c=0' : 'ax^3+bx^2+cx+d=0');
     $('#svin').innerHTML = `<div class="svpoly">${S.sv['p' + n].map((v, j) => `<label><span>${'abcd'[j]}</span>${fld(v, 0, j, 'abcd'[j])}</label>`).join('')}</div>`;
   } else {
@@ -1640,9 +1788,20 @@ $('#svmode').addEventListener('click', e => {
   if (b.dataset.sv) S.sv.mode = b.dataset.sv; else S.sv.n = +b.dataset.n;
   renderSolve(); save();
 });
+let eqv = [];
+const eqVal = k => S.sv.vals[k] ?? (S.vars[k] !== undefined ? valText(S.vars[k]) : '0');
+function renderEqVars() {
+  try { eqv = eqVars(S.sv.eq) } catch {} // half-typed equation: keep the last letters
+  if (eqv.length && !eqv.includes(S.sv.for)) S.sv.for = eqv[0];
+  $('#svvars').innerHTML = eqv.map(k => { const f = k === S.sv.for;
+    return `<label class="${f ? 'for' : ''}"><input type="radio" name="svfor" value="${k}"${f ? ' checked' : ''} aria-label="Solve for ${k}"><b>${k}</b><input class="fld kp" inputmode="none" data-svv="${k}" value="${esc(eqVal(k))}" aria-label="${f ? 'Starting guess for' : 'Value of'} ${k}" autocomplete="off" spellcheck="false"></label>` }).join('');
+}
 $('#svin').addEventListener('input', e => {
   const t = e.target, i = +t.dataset.svi, j = +t.dataset.svj, {mode, n} = S.sv;
-  if (mode === 'poly') S.sv['p' + n][j] = t.value; else S.sv['s' + n][i][j] = t.value;
+  if (t.id === 'sveqf') { S.sv.eq = t.value; const was = eqv.join(); try { if (eqVars(t.value).join() !== was) renderEqVars() } catch {} }
+  else if (t.name === 'svfor') { S.sv.for = t.value; renderEqVars() }
+  else if (t.dataset.svv) S.sv.vals[t.dataset.svv] = t.value;
+  else if (mode === 'poly') S.sv['p' + n][j] = t.value; else S.sv['s' + n][i][j] = t.value;
   solveNow(); save();
 });
 $('#svout').addEventListener('click', e => { // tap an answer: use it on the Calc screen
@@ -1691,14 +1850,21 @@ function selfTest() {
   chk('3x3 system', () => JSON.stringify(sysSolve([[1, 1, 1, 6], [0, 2, 5, -4], [2, 5, -1, 27]], 3)) === '[5,3,-2]');
   chk('no solution', () => { try { sysSolve([[1, 1, 1], [1, 1, 2]], 2); return false } catch (e) { return /No solution/.test(e.message) } });
   chk('infinite solutions', () => { try { sysSolve([[1, 1, 1], [2, 2, 2]], 2); return false } catch (e) { return /Infinitely/.test(e.message) } });
+  near('2ᴇ3', 2000); near('ᴇ3', 1000); near('1.5ᴇ-2', 0.015); texNear('2ᴇ3', 2000);
+  chk('eq vars', () => eqVars('A*X^2+sin(B)=C').join() === 'A,B,C,X');
+  chk('eq solve', () => JSON.stringify(eqSolve('2X+3=11', 'X', {X: '0'})) === '[4]');
+  chk('eq solve other letter', () => JSON.stringify(eqSolve('A*B=12', 'B', {A: '3', B: '1'})) === '[4]');
+  chk('eq no =', () => Math.abs(eqSolve('X^2-2', 'X', {X: '1'})[0] - Math.SQRT2) < 1e-9);
   return out.length ? out : 'all passed';
 }
 
 /* ---------- init ---------- */
 pad.hidden = !S.kp;
+loadPlugins(); renderSwatches();
 $('#lays').innerHTML = Object.entries(LAYOUTS).map(([v, l]) => `<label><input type="radio" name="layout" value="${v}"><span>${l.name}</span></label>`).join('');
 applyLayout();
 applyOpts(); tab(S.tab);
+if (S.opt.upd) checkUpdate();
 // web version only: work offline and be installable (the Windows and Android apps already have their files)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {}); // not on localhost: keeps local testing fresh
 if (location.hash === '#test') { const r = selfTest(); console.log('selftest', r); pv.textContent = 'Self-test: ' + (Array.isArray(r) ? r.join(' | ') : r) }

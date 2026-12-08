@@ -24,7 +24,13 @@ app.whenReady().then(() => {
   win.on('close', () => {
     try { fs.writeFileSync(boundsFile, JSON.stringify({...win.getNormalBounds(), maximized: win.isMaximized()})) } catch {}
   });
-  win.loadFile(path.join(__dirname, '..', 'www', 'index.html'));
+  // the installed (Setup.exe) version updates itself from GitHub Releases; portable and zip builds get a download banner from the page instead
+  const installed = app.isPackaged && !process.env.PORTABLE_EXECUTABLE_FILE && fs.existsSync(path.join(path.dirname(process.execPath), `Uninstall ${app.getName()}.exe`));
+  win.loadFile(path.join(__dirname, '..', 'www', 'index.html'), installed ? { query: { autoupdate: '1' } } : {});
+  if (installed) win.webContents.once('did-finish-load', async () => {
+    const on = await win.webContents.executeJavaScript('JSON.parse(localStorage.getItem("calc84") || "{}").opt?.upd !== false').catch(() => true); // Options → Updates
+    if (on) require('electron-updater').autoUpdater.checkForUpdatesAndNotify().catch(() => {}); // downloads now, installs on quit
+  });
   // links open in the real browser, never inside the calculator window
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' } });
 });
