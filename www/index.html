@@ -1732,8 +1732,19 @@ function eqSolve(s, v, vals) { // roots for letter v; vals = the other letters' 
   return [first, ...moreRoots(g, first)].map(cln).sort((a, b) => a - b)
     .filter((x, i, a) => !i || Math.abs(x - a[i - 1]) > 1e-7 * Math.max(1, Math.abs(x)));
 }
-function moreRoots(g, first) {
-  return [];
+function moreRoots(g, first) { // other solutions besides `first`, so X^2=4 shows both −2 and 2
+  // scan for sign changes (2000 steps over ±100, wider for big answers) and bisect each one; misses double roots like (X−2)²
+  const span = Math.max(100, 10 * Math.abs(first)), n = 2000, h = 2 * span / n, out = [];
+  let a = -span, fa = g(a);
+  for (let i = 1; i <= n; i++) {
+    const b = -span + i * h, fb = g(b);
+    if (isFinite(fa) && isFinite(fb) && Math.sign(fa) !== Math.sign(fb)) {
+      const x = bisect(g, a, b);
+      if (Math.abs(g(x)) < 1e-6 * Math.max(1, Math.abs(fa), Math.abs(fb))) out.push(x); // a pole like 1/X also flips sign: skip it
+    }
+    a = b; fa = fb;
+  }
+  return out.sort((p, q) => Math.abs(p - first) - Math.abs(q - first)).slice(0, 9); // sin(X)=0 has dozens: keep the nearest
 }
 const svNum = s => { const x = num(evalStr(String(s).trim() || '0')); if (!isFinite(x)) throw Error(`“${s}” isn’t a real number.`); return x };
 function svShow(v) { // fraction when exact, with its decimal; complex as a + bi
@@ -1854,7 +1865,9 @@ function selfTest() {
   chk('eq vars', () => eqVars('A*X^2+sin(B)=C').join() === 'A,B,C,X');
   chk('eq solve', () => JSON.stringify(eqSolve('2X+3=11', 'X', {X: '0'})) === '[4]');
   chk('eq solve other letter', () => JSON.stringify(eqSolve('A*B=12', 'B', {A: '3', B: '1'})) === '[4]');
-  chk('eq no =', () => Math.abs(eqSolve('X^2-2', 'X', {X: '1'})[0] - Math.SQRT2) < 1e-9);
+  chk('eq both roots', () => JSON.stringify(eqSolve('X^2+2X=15', 'X', {X: '1'})) === '[-5,3]');
+  chk('eq skips poles', () => eqSolve('tan(X)=1', 'X', {X: '0'}).every(x => Math.abs(Math.tan(x) - 1) < 1e-6));
+  chk('eq no =', () => { const r = eqSolve('X^2-2', 'X', {X: '1'}); return r.length === 2 && Math.abs(r[1] - Math.SQRT2) < 1e-9 && Math.abs(r[0] + Math.SQRT2) < 1e-9 });
   return out.length ? out : 'all passed';
 }
 
