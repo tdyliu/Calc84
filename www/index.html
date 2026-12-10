@@ -225,6 +225,14 @@ table.mat td{padding:1px 8px;text-align:right}
   border-radius:50%;padding:2px;background:color-mix(in srgb,var(--fn,var(--key)) 60%,transparent);aspect-ratio:auto}
 #pad .dpad button{height:auto!important;min-height:0;border-radius:8px!important;padding:0!important;font-size:.8rem}
 .dpad .d-u{grid-area:1/2}.dpad .d-l{grid-area:2/1}.dpad .d-r{grid-area:2/3}.dpad .d-d{grid-area:3/2}
+/* rearranging the Calc 84 keys */
+#kedit{display:flex;align-items:center;gap:12px;padding:4px;font-size:.8125rem;color:var(--sci)}
+#kedit span{flex:1}
+#kedit button{flex:none;padding:6px 12px;border-radius:10px;background:var(--hl);color:var(--hlink);font-weight:500}
+#pad.edit #sci button{outline:1px dashed var(--edge);outline-offset:-1px}
+#pad.edit #sci button.pick{background:var(--hlband);color:var(--keyink);outline-style:solid;outline-color:var(--hl)}
+#pad.edit #main,#pad.edit #grip{opacity:.4;pointer-events:none}
+.acts button:disabled{opacity:.5;cursor:default}
 #grip{height:16px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--sci)}
 #grip svg{width:16px;height:16px;transition:transform .16s var(--ease)}
 #grip.dn svg{transform:rotate(180deg)}
@@ -391,6 +399,7 @@ button.svres:hover{border-color:var(--ink)}
   </section>
  </main>
  <div id="pad">
+  <div id="kedit" role="status" hidden><span>Tap two keys to swap them. Tap a key twice to put its 2nd function on top.</span><button type="button" id="keditx">Done</button></div>
   <div id="sci"></div>
   <button id="grip" aria-label="Show or hide scientific keys"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
   <div id="main"></div>
@@ -403,7 +412,8 @@ button.svres:hover{border-color:var(--ink)}
   <header><h2>Options</h2><button value="close" class="ic" aria-label="Close options"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <fieldset><legend>Keypad</legend>
    <div class="seg" id="lays"></div>
-   <p>Calculator layouts copy the key positions of popular calculators, so muscle memory carries over.</p></fieldset>
+   <p>Calculator layouts copy the key positions of popular calculators, so muscle memory carries over.</p>
+   <div class="acts" id="keyacts"><button type="button" id="keyed">Rearrange keys</button><button type="button" id="keyrst">Restore default keys</button></div></fieldset>
   <fieldset><legend>Math input</legend>
    <div class="seg"><label><input type="radio" name="pretty" value="1"><span>Textbook (2D)</span></label><label><input type="radio" name="pretty" value="0"><span>One line</span></label></div>
    <p>Textbook stacks fractions, exponents and roots the way they’re written on paper.</p></fieldset>
@@ -452,7 +462,7 @@ const def = () => ({
   ys: ['', '', '', '', '', ''], on: [1, 1, 1, 1, 1, 1], win: {xmin: -10, xmax: 10, ymin: -10, ymax: 10},
   tbl: {start: 0, step: 1},
   sv: {mode: 'eq', n: 2, eq: 'X^2+B*X=15', for: 'X', vals: {B: '2', X: '1'}, p2: ['1', '-3', '2'], p3: ['1', '-6', '11', '-6'], s2: [['1', '1', '3'], ['1', '-1', '1']], s3: [['1', '1', '1', '6'], ['0', '2', '5', '-4'], ['2', '5', '-1', '27']]}, deg: false, sci: true, kp: true, tab: 'calc',
-  opt: {pretty: true, ans: 'dec', nf: 'norm', fix: -1, theme: 'system', preview: true, haptic: true, split: false, hold: true, layout: 'calc84', seed: '#6750a4', full: true, hide: [], upd: true}
+  opt: {pretty: true, ans: 'dec', nf: 'norm', fix: -1, theme: 'system', preview: true, haptic: true, split: false, hold: true, layout: 'calc84', keys: null, seed: '#6750a4', full: true, hide: [], upd: true}
 });
 let S = def();
 try { const L = JSON.parse(localStorage.getItem('calc84'), m.reviver); if (L) { Object.assign(S, L); S.opt = {...def().opt, ...L.opt}; S.sv = {...def().sv, ...L.sv} } } catch {}
@@ -921,7 +931,7 @@ const TPL = {
   '[[0,0],[0,0]]': '\\begin{bmatrix}#?&#?\\\\#?&#?\\end{bmatrix}', '[[0,0,0],[0,0,0],[0,0,0]]': '\\begin{bmatrix}#?&#?&#?\\\\#?&#?&#?\\\\#?&#?&#?\\end{bmatrix}',
   '÷': '\\frac{#@}{#?}', '×': '\\times ', '−': '-', '²': '^2', '³': '^3', '^': '^{#?}', '⁻¹': '^{-1}', '√(': '\\sqrt{#?}', '∛(': '\\sqrt[3]{#?}', 'π': '\\pi ',
   'ᵀ': '^{\\intercal}', '→': '\\rightarrow ', 'Ans': '\\mathrm{Ans}', '►Frac': '\\blacktriangleright\\mathrm{Frac}','{': '\\lbrace ', '}': '\\rbrace ',
-  '°': '\\degree ', 'e^(': 'e^{#?}', '10^(': '10^{#?}', 'asin(': '\\sin^{-1}\\left(#?\\right)', 'acos(': '\\cos^{-1}\\left(#?\\right)', 'atan(': '\\tan^{-1}\\left(#?\\right)',
+  '°': '\\degree ', 'e^(': 'e^{#?}', '10^(': '10^{#?}', '×10^(': '\\times10^{#?}', 'asin(': '\\sin^{-1}\\left(#?\\right)', 'acos(': '\\cos^{-1}\\left(#?\\right)', 'atan(': '\\tan^{-1}\\left(#?\\right)',
 };
 function texFor(t) {
   if (TPL[t]) return TPL[t];
@@ -1040,7 +1050,7 @@ const LAYOUTS = {
     sci: [A('2nd', '2nd'), A('Alpha', 'alpha', {l2: 'A-lock', aria: 'Alpha: type letters'}), A('◀', 'left', {aria: 'Cursor left', l2: '⇤'}), A('▶', 'right', {aria: 'Cursor right', l2: '⇥'}), K('X', 'X', {l2: 'Ans', t2: 'Ans'}), K(',', ',', {l2: 'sto→', t2: '→'}),
       K('sin', 'sin(', {l2: 'sin⁻¹', t2: 'asin(', al: 'A'}), K('cos', 'cos(', {l2: 'cos⁻¹', t2: 'acos(', al: 'B'}), K('tan', 'tan(', {l2: 'tan⁻¹', t2: 'atan(', al: 'C'}),
       K('ln', 'ln(', {l2: 'eˣ', t2: 'e^(', al: 'D'}), K('log', 'log(', {l2: '10ˣ', t2: '10^(', al: 'E'}), K('π', 'π', {l2: 'i', t2: 'i', al: 'F'}),
-      K('x²', '²', {l2: 'x³', t2: '³', al: 'G'}), K('xʸ', '^', {l2: 'ⁿ√', t2: 'nthRoot(', al: 'H'}), K('√', '√(', {l2: '∛', t2: '∛(', al: 'I'}), K('x⁻¹', '⁻¹', {l2: '►Frac', t2: '►Frac', al: 'J'}), K('!', '!', {l2: '|x|', t2: 'abs(', al: 'K'}), K('e', 'e', {l2: 'EE', t2: 'ᴇ', al: 'L'}),
+      K('x²', '²', {l2: 'x³', t2: '³', al: 'G'}), K('xʸ', '^', {l2: 'ⁿ√', t2: 'nthRoot(', al: 'H'}), K('√', '√(', {l2: '∛', t2: '∛(', al: 'I'}), K('x⁻¹', '⁻¹', {l2: '►Frac', t2: '►Frac', al: 'J'}), K('!', '!', {l2: '|x|', t2: 'abs(', al: 'K'}), K('e', 'e', {l2: '×10ˣ', t2: '×10^(', al: 'L'}),
       G('Math', 'MATH', {l2: 'Prob', cat2: 'PRB'}), G('Calc', 'CALC', {l2: 'Vars', cat2: 'VARS'}), G('Matrix', 'MATRIX', {l2: 'Cplx', cat2: 'CPLX'}),
       G('List', 'LIST', {l2: '{', t2: '{'}), G('Distr', 'DISTR', {l2: 'Stats', a2: 'stats'}), G('Eng', 'ENG', {l2: 'Units', cat2: 'UNITS'})],
     main: [A('AC', 'AC', {c: 'ac', aria: 'Clear'}), K('(', '(', {c: 'op', al: 'M'}), K(')', ')', {c: 'op', al: 'N'}), K('÷', '÷', {c: 'op', aria: 'Divide', al: 'O'}),
@@ -1087,12 +1097,38 @@ const LAYOUTS = {
       A('on', 'AC', {c: 'fn'}), N(0), K('.', '.', {c: 'num', l2: 'i', t2: 'i'}), K('(−)', '-', {c: 'num', l2: 'ans', t2: 'Ans', aria: 'Negative'}), A('enter', '=', {c: 'eq'})]},
 };
 let L = LAYOUTS.calc84, SCI = L.sci, MAIN = L.main;
-const ANSOPS = ['+', '−', '×', '÷', '/', '^', '²', '³', '⁻¹', '!', 'ᵀ', '→', '►Frac'];
+const ANSOPS = ['+', '−', '×', '÷', '/', '^', '²', '³', '⁻¹', '!', 'ᵀ', '→', '►Frac', '×10^('];
+/* Calc 84 only: the scientific keys can be rearranged, and a key can trade places with its own 2nd function.
+   S.opt.keys = {order: [factory index per position], flip: [factory indexes shown 2nd-function-first]} */
+const canFlip = k => !!(k.l2 && (k.t2 || k.a2 || k.cat2));
+function flipKey(k) {
+  // the Alpha letter stays with the key; aria described the old primary, so it goes
+  return {...k, l: k.l2, t: k.t2, a: k.a2, cat: k.cat2, menu: k.cat2 ? 1 : 0, l2: k.l, t2: k.t, a2: k.a, cat2: k.cat, aria: undefined};
+}
+function customSci() {
+  const base = LAYOUTS.calc84.sci, c = S.opt.keys;
+  if (!c || c.order?.length !== base.length) return base;
+  return c.order.map(i => c.flip.includes(i) && canFlip(base[i]) ? flipKey(base[i]) : base[i]);
+}
+let kpick = -1; // the first key tapped while rearranging
+function editKey(pos) {
+  const c = S.opt.keys ||= {order: LAYOUTS.calc84.sci.map((_, i) => i), flip: []};
+  if (kpick < 0) kpick = pos;
+  else if (kpick === pos) { const i = c.order[pos]; if (canFlip(LAYOUTS.calc84.sci[i])) c.flip = c.flip.includes(i) ? c.flip.filter(j => j !== i) : [...c.flip, i]; kpick = -1 }
+  else { [c.order[kpick], c.order[pos]] = [c.order[pos], c.order[kpick]]; kpick = -1 }
+  if (!c.flip.length && c.order.every((i, p) => i === p)) S.opt.keys = null; // back to factory: nothing to restore
+  SCI = customSci(); save(); renderSci();
+}
+function keyEdit(on) {
+  kpick = -1; pad.classList.toggle('edit', on); $('#kedit').hidden = !on;
+  if (on) sciShow(true);
+  renderSci();
+}
 let alpha = 0; // 0 off, 1 next key only, 2 locked
 const alTag = k => k.al ? `<em class="al" aria-hidden="true">${k.al}</em>` : '';
 function keyHTML(k, i, sec) {
   const on = (k.a === '2nd' && second) || (k.a === 'alpha' && alpha);
-  const cls = [k.c, on && 'on', k.menu && 'menu', k.a === 'alpha' && 'alk', k.d && 'd-' + k.d].filter(Boolean).join(' ');
+  const cls = [k.c, on && 'on', k.menu && 'menu', sec === 's' && i === kpick && 'pick', k.a === 'alpha' && 'alk', k.d && 'd-' + k.d].filter(Boolean).join(' ');
   const aria = `${k.aria || k.l}${k.l2 ? `, 2nd: ${k.l2}` : ''}${k.al ? `, alpha: ${k.al}` : ''}`;
   return `<button data-${sec}="${i}" class="${cls}" aria-label="${esc(aria)}">${alTag(k)}<small>${k.l2 || ''}</small><span>${k.a === 'alpha' && alpha === 2 ? 'A-lock' : k.l}</span></button>`;
 }
@@ -1111,7 +1147,8 @@ function renderSci() {
 }
 function applyLayout() {
   if (S.opt.layout === 'ti30') S.opt.layout = 'ti36'; // TI-30XS layout became TI-36X Pro
-  L = LAYOUTS[S.opt.layout] || LAYOUTS.calc84; SCI = L.sci; MAIN = L.main; alpha = 0; second = false;
+  L = LAYOUTS[S.opt.layout] || LAYOUTS.calc84; SCI = L === LAYOUTS.calc84 ? customSci() : L.sci; MAIN = L.main; alpha = 0; second = false;
+  if (L !== LAYOUTS.calc84 && pad.classList.contains('edit')) keyEdit(false);
   $('#sci').style.setProperty('--cols', L.cols[0]); $('#main').style.setProperty('--cols', L.cols[1]);
   pad.classList.toggle('phys', !L.flat); pad.dataset.layout = L === LAYOUTS.calc84 ? 'calc84' : S.opt.layout;
   renderSci();
@@ -1174,13 +1211,15 @@ let holdT = 0, held = false;
 pad.addEventListener('pointerdown', e => {
   held = false; clearTimeout(holdT);
   const b = e.target.closest('button'), k = b && (b.dataset.s ? SCI[b.dataset.s] : b.dataset.k ? MAIN[b.dataset.k] : null);
-  if (S.opt.hold && k?.al) holdT = setTimeout(() => { held = true; if (S.opt.haptic) navigator.vibrate?.(18); b.classList.add('held'); setTimeout(() => b.classList.remove('held'), 350); press({t: k.al}) }, 420);
+  if (S.opt.hold && k?.al && !pad.classList.contains('edit')) holdT = setTimeout(() => { held = true; if (S.opt.haptic) navigator.vibrate?.(18); b.classList.add('held'); setTimeout(() => b.classList.remove('held'), 350); press({t: k.al}) }, 420);
 });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) pad.addEventListener(ev, () => clearTimeout(holdT));
 pad.addEventListener('contextmenu', e => e.preventDefault()); // no long-press menu on phones
 pad.addEventListener('click', e => {
   if (held) { held = false; return }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'keditx') return keyEdit(false);
+  if (pad.classList.contains('edit')) { if (b.dataset.s) editKey(+b.dataset.s); return }
   if (b.dataset.s) press(SCI[b.dataset.s]);
   else if (b.dataset.k) press(MAIN[b.dataset.k]);
 });
@@ -1302,8 +1341,11 @@ $('#optb').onclick = () => {
   form.fix.value = S.opt.fix; form.theme.value = S.opt.theme;
   for (const k of CHECKS) form[k].checked = S.opt[k];
   $$('#tabchk input').forEach(c => c.checked = !S.opt.hide.includes(c.value));
-  renderPlugs(); dlg.showModal(); overlay();
+  renderPlugs(); keyActs(); dlg.showModal(); overlay();
 };
+const keyActs = () => { $('#keyacts').hidden = S.opt.layout !== 'calc84'; $('#keyrst').disabled = !S.opt.keys };
+$('#keyed').onclick = () => { dlg.close(); if (!S.kp) $('#kpt').click(); keyEdit(true) };
+$('#keyrst').onclick = () => { S.opt.keys = null; applyLayout(); save(); keyActs() };
 dlg.addEventListener('close', unOverlay);
 form.addEventListener('change', e => {
   const n = e.target.name, v = e.target.value;
@@ -1312,7 +1354,7 @@ form.addEventListener('change', e => {
   else if (n === 'pretty') { S.opt.pretty = v === '1'; line.clear() }
   else if (n === 'layout') { // each calculator layout brings its matching theme (still changeable below)
     S.opt.layout = v; S.opt.theme = LAYOUTS[v].theme || (DEVICE_THEMES.includes(S.opt.theme) ? 'system' : S.opt.theme);
-    form.theme.value = S.opt.theme; applyLayout();
+    form.theme.value = S.opt.theme; applyLayout(); keyActs();
   }
   else if (n === 'fix') S.opt.fix = +v;
   else if (CHECKS.includes(n)) { S.opt[n] = e.target.checked; placeGraph(); if (n === 'upd' && S.opt.upd) checkUpdate() }
